@@ -43,7 +43,7 @@ const checkOverLoad = (sequelize) => {
       );
       // Notify.send(....)
     }
-  }, _SECONDS);
+  }, _SECONDS).unref(); // Thêm .unref() để không chặn việc tắt process
 };
 
 module.exports = {
