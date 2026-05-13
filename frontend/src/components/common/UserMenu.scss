@@ -1,0 +1,151 @@
+// .user-menu-trigger {
+//   cursor: pointer;
+//   padding: 8px 12px;
+//   border-radius: 8px;
+//   transition: all 0.3s ease;
+
+//   &:hover {
+//     background-color: rgba(0, 0, 0, 0.04);
+//   }
+
+//   .user-avatar {
+//     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+//     font-weight: 600;
+//   }
+
+//   .user-info-compact {
+//     display: flex;
+//     flex-direction: column;
+//     align-items: flex-start;
+//     line-height: 1.2;
+
+//     .user-name {
+//       font-size: 14px;
+//       font-weight: 500;
+//       color: #1a1a1a;
+//     }
+
+//     .user-role {
+//       font-size: 12px;
+//       color: #8c8c8c;
+//     }
+//   }
+// }
+
+// .user-menu-info {
+//   display: flex;
+//   flex-direction: column;
+//   padding: 8px 0;
+//   min-width: 200px;
+
+//   .user-email {
+//     font-size: 12px;
+//     margin-top: 4px;
+//   }
+// }
+
+// // Dark mode support
+// @media (prefers-color-scheme: dark) {
+//   .user-menu-trigger {
+//     &:hover {
+//       background-color: rgba(255, 255, 255, 0.08);
+//     }
+
+//     .user-info-compact {
+//       .user-name {
+//         color: #e8e8e8;
+//       }
+//     }
+//   }
+// }
+
+// // Mobile responsive
+// @media (max-width: 768px) {
+//   .user-info-compact {
+//     display: none;
+//   }
+
+//   .user-menu-trigger {
+//     padding: 4px 8px;
+//   }
+// }
+
+.user-menu-trigger {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #f5f7fa;
+  }
+
+  .ant-avatar {
+    border: 2px solid #e6e6e6;
+    transition: border-color 0.2s, transform 0.2s;
+
+    &:hover {
+      border-color: #1677ff;
+      transform: scale(1.03);
+    }
+  }
+
+  .user-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+
+    .name {
+      font-weight: 600;
+      color: #111;
+      font-size: 14px;
+    }
+
+    .role {
+      color: #8c8c8c;
+      font-size: 12px;
+    }
+  }
+}
+
+/* Dropdown menu styling */
+.ant-dropdown-menu {
+  padding: 8px 0;
+  border-radius: 8px;
+  min-width: 220px;
+}
+
+.ant-dropdown-menu-item {
+  font-size: 14px;
+  border-radius: 6px;
+  padding: 8px 14px;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background-color: #f0f6ff;
+  }
+
+  &.ant-dropdown-menu-item-danger:hover {
+    background-color: #fff2f0;
+  }
+}
+
+/* Header item (user info in dropdown) */
+.ant-dropdown-menu-item-disabled {
+  opacity: 1 !important;
+  cursor: default !important;
+  padding: 10px 14px 12px;
+
+  p {
+    font-weight: 600;
+    margin-bottom: 2px;
+    color: #111;
+  }
+
+  .ant-typography {
+    font-size: 13px;
+    color: #8c8c8c !important;
+  }
+}

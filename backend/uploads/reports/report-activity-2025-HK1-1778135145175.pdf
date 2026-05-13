@@ -1,0 +1,50 @@
+{
+  "branchReport": [
+    {
+      "branch": "Chi đoàn CNTT1601",
+      "activities": 0,
+      "participants": 0,
+      "avgPoint": 0
+    },
+    {
+      "branch": "Chi đoàn CNTT1602",
+      "activities": 0,
+      "participants": 0,
+      "avgPoint": 0
+    },
+    {
+      "branch": "Chi đoàn CNTT1603",
+      "activities": 0,
+      "participants": 0,
+      "avgPoint": 0
+    },
+    {
+      "branch": "Chi đoàn CNTT1604",
+      "activities": 0,
+      "participants": 0,
+      "avgPoint": 0
+    },
+    {
+      "branch": "Chi đoàn CNTT1605",
+      "activities": 0,
+      "participants": 0,
+      "avgPoint": 0
+    },
+    {
+      "branch": "Chi đoàn CNTT1606",
+      "activities": 0,
+      "participants": 0,
+      "avgPoint": 0
+    }
+  ],
+  "summary": {
+    "totalActivities": 0,
+    "totalParticipants": 0,
+    "avgPoint": 0
+  },
+  "filters": {
+    "year": "2025",
+    "semester": "HK1",
+    "type": "activity"
+  }
+}

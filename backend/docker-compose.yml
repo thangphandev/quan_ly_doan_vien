@@ -1,0 +1,162 @@
+version: '3.8'
+
+# ===========================================================================
+# Hệ thống Quản lý Đoàn viên - Docker Compose
+#
+# Lần đầu chạy:       docker-compose up -d --build
+# Chạy lại (không build): docker-compose up -d
+# Dừng toàn bộ:       docker-compose down
+# Xem logs:           docker-compose logs -f [tên_service]
+# Reset hoàn toàn DB: docker-compose down -v && docker-compose up -d --build
+# Chỉ rebuild 1 service: docker-compose up -d --build backend
+# ===========================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1. PostgreSQL 18 Database (khớp với version dump từ DataGrip)
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:18-alpine
+    container_name: ql_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DEV_PG_USER:-postgres}
+      POSTGRES_PASSWORD: ${DEV_PG_PASS:-12345}
+      POSTGRES_DB: ${DEV_PG_NAME:-postgres}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${DEV_PG_PORT:-5432}:5432"
+    volumes:
+      # Lưu trữ data bền vững
+      - postgres_data:/var/lib/postgresql/data
+      # Script khởi tạo DB (chạy 1 lần duy nhất khi volume rỗng)
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+      # File SQL dump để restore
+      - ./postgres_localhost-2026_05_11_23_28_29-dump.sql:/docker-entrypoint-initdb.d/dump/postgres_localhost-2026_05_11_23_28_29-dump.sql:ro
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DEV_PG_USER:-postgres} -d ${DEV_PG_NAME:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # 2. pgAdmin 4 - Giao diện quản lý CSDL
+  #    Truy cập: http://localhost:8081
+  #    Email: admin@dev.local | Password: (giá trị DEV_PG_PASS)
+  # ---------------------------------------------------------------------------
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: ql_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@dev.local
+      PGADMIN_DEFAULT_PASSWORD: ${DEV_PG_PASS:-12345}
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+    ports:
+      - "8081:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app_network
+
+  # ---------------------------------------------------------------------------
+  # 3. Backend - Node.js / Express API
+  #    Truy cập: http://localhost:3052
+  #    Swagger:  http://localhost:3052/api-docs (nếu có)
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: ql_backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      DEV_APP_PORT: 3052
+      PUBLIC_URL: http://localhost:3052
+      # Kết nối tới service postgres bên trên
+      DEV_PG_HOST: postgres
+      DEV_PG_PORT: 5432
+      DEV_PG_NAME: ${DEV_PG_NAME:-postgres}
+      DEV_PG_USER: ${DEV_PG_USER:-postgres}
+      DEV_PG_PASS: ${DEV_PG_PASS:-12345}
+      # Storage
+      STORAGE_PROVIDER: local
+      UPLOAD_DIR: ./uploads
+      # Image processing
+      IMAGE_RESIZE_ENABLED: "true"
+      IMAGE_QUALITY: "95"
+      KEEP_ORIGINAL_IMAGE: "true"
+      IMAGE_FORMAT: jpeg
+    ports:
+      - "3052:3052"
+    volumes:
+      # Lưu trữ ảnh upload bền vững
+      - uploads_data:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3052/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ---------------------------------------------------------------------------
+  # 4. Frontend - React / Vite → build → Nginx
+  #    Truy cập: http://localhost
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      target: production
+      args:
+        # API URL khi trình duyệt gọi từ máy host
+        VITE_API_URL: http://localhost:3052/v1/api
+        VITE_PUBLIC_BASE_URL: http://localhost
+    container_name: ql_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+# ===========================================================================
+# Volumes - Lưu trữ bền vững
+# ===========================================================================
+volumes:
+  postgres_data:
+    name: ql_postgres_data
+  pgadmin_data:
+    name: ql_pgadmin_data
+  uploads_data:
+    name: ql_uploads_data
+
+# ===========================================================================
+# Networks
+# ===========================================================================
+networks:
+  app_network:
+    name: ql_app_network
+    driver: bridge
